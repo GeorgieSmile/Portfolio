@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Link } from "@/data/profile";
 import { CaseToc } from "@/components/CaseToc";
-import { nextCase } from "@/lib/cases";
+import { nextCase, prevCase } from "@/lib/cases";
 
 // One piece of work on its own page. The header says where and when it was done, what it is, and what
 // it achieved, with its links and stack, the way a job reads on the overview. The sections below hold
@@ -84,20 +84,30 @@ export function CaseStudy({
   );
 }
 
-// The way on: the next piece of work, or back to the overview after the last one
+// The way on: the previous and next pieces of work side by side (the first page has no previous, the
+// last no next), then back to the overview
 function CaseEnd({ path }: { path: string }) {
+  const prev = prevCase(path);
   const next = nextCase(path);
   return (
-    <nav data-reveal aria-label="More work" className="flex flex-wrap justify-between gap-x-8 gap-y-4 border-t border-rule pt-8">
-      <a href="/" className="link press text-body">
-        ← Overview
+    <nav data-reveal aria-label="More work" className="border-t border-rule pt-8">
+      <div className="grid grid-cols-2 gap-x-8">
+        {prev && (
+          <a href={prev.href} className="press group col-start-1">
+            <span className="block text-small text-muted">Previous</span>
+            <span className="block text-lead text-pretty group-hover:underline underline-offset-4 decoration-1">← {prev.label}</span>
+          </a>
+        )}
+        {next && (
+          <a href={next.href} className="press group col-start-2 text-right">
+            <span className="block text-small text-muted">Next</span>
+            <span className="block text-lead text-pretty group-hover:underline underline-offset-4 decoration-1">{next.label} →</span>
+          </a>
+        )}
+      </div>
+      <a href="/" className="link press text-body inline-block mt-8">
+        Back to the overview
       </a>
-      {next && (
-        <a href={next.href} className="press group text-right">
-          <span className="block text-small text-muted">Next</span>
-          <span className="block text-lead group-hover:underline underline-offset-4 decoration-1">{next.label} →</span>
-        </a>
-      )}
     </nav>
   );
 }

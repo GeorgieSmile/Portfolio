@@ -141,13 +141,14 @@ export function ScoreBars({ stats, note, title = "Results" }: { stats: Stat[]; n
 
 type Votes = { against: string; wins: number; ties: number; losses: number };
 
-// Each opponent's votes as one bar split three ways, in order: wins (blue), ties, losses (two greys).
+// Each opponent's votes as one bar split three ways, in order: wins (blue), ties (light grey), losses
+// (dark grey). Ties use the muted text grey, not the chart grey, so they stand apart from losses.
 // The 2px gaps are the page showing through. Counts sit inside the segments; the smallest (19 of 200)
 // still leaves room for two digits on a phone.
 export function VoteBars({ title, note, rows }: { title: string; note: string; rows: Votes[] }) {
   const parts = [
     { key: "wins", label: "JaiTTS wins", fill: "bg-accent text-accent-ink" },
-    { key: "ties", label: "Ties", fill: "bg-quiet text-bg" },
+    { key: "ties", label: "Ties", fill: "bg-muted text-bg" },
     { key: "losses", label: "Competitor wins", fill: "bg-faint text-ink" },
   ] as const;
   return (
