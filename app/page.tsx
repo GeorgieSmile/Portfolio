@@ -1,24 +1,22 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import Experience from "@/components/Experience";
-import Publication from "@/components/Publication";
-import AudioSamples from "@/components/AudioSamples";
-import Projects from "@/components/Projects";
+import Work from "@/components/Work";
+import Research from "@/components/Research";
 import Achievements from "@/components/Achievements";
 import Skills from "@/components/Skills";
 import Education from "@/components/Education";
 import Footer from "@/components/Footer";
 
+// The overview: who, the proof and the voice on the first screen, then one card per piece of work (each
+// opening its own page with the evidence, newest first), the paper, and the rest.
 export default function Home() {
   return (
     <>
       <Nav />
       <main>
         <Hero />
-        <Experience />
-        <AudioSamples />
-        <Publication />
-        <Projects />
+        <Work />
+        <Research />
         <Achievements />
         <Skills />
         <Education />

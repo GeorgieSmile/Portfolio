@@ -28,6 +28,8 @@ export type Job = {
   id?: string;
   title: string;
   company: string;
+  // Where space is short (the hero)
+  companyShort?: string;
   date: string;
   // One plain sentence on what the work was for, shown before the detail
   summary: string;
@@ -39,6 +41,8 @@ export type Job = {
   benchmark?: Benchmark;
   // Optional flow diagram of the main system built, with its caption
   pipeline?: { label: string; steps: PipelineStep[] };
+  // Path of this job's case-study page, linked from the overview
+  caseStudy?: string;
   // Either one list, or the same kind of bullets split into labelled groups
   bullets?: string[];
   bulletGroups?: { label: string; bullets: string[] }[];
@@ -49,6 +53,8 @@ export type Link = { label: string; href: string };
 export type Project = {
   // Anchor for links straight to this project
   id?: string;
+  // Path of this project's case-study page, linked from the overview
+  caseStudy?: string;
   title: string;
   role?: string;
   date: string;
@@ -98,15 +104,18 @@ export const profile = {
   title: "AI Engineer",
   tagline:
     "I build Thai speech models and LLM apps, from collecting the data to measuring the results.",
-  // Proof points under the hero tagline; each links to the section with the details
+  // Proof points under the hero tagline; each opens the page with the evidence
   highlights: [
-    { value: "44% → 2.8%", label: "Thai text-to-speech error rate (CER), lower is better", href: "#jasmine" },
-    { value: "98.3%", label: "LLM ordering agent accuracy on 80 test chats × 3 runs", href: "#tam-sang" },
-    { value: "JaiTTS", label: "Co-author · arXiv 2026", href: "#publication" },
-    { value: "▶ Listen", label: "Thai voice cloning demo", href: "#audio" },
+    { value: "44% → 2.8%", label: "Thai text-to-speech error rate (CER) after fine-tuning", href: "/work/thai-speech#results" },
+    { value: "98.3%", label: "Orders right in Tam Sang's offline test, 80 chats × 3 runs", href: "/work/tam-sang#results" },
+    { value: "JaiTTS", label: "Co-author · arXiv 2026", href: "/work/thai-speech#paper" },
   ],
   siteUrl: "https://nithid-guntasin.vercel.app",
   photo: "/photo.jpg",
+  // The hero's crop of the photo: head to crossed arms, 4:5 (the full photo stays for the social preview)
+  heroPhoto: "/photo-hero.jpg",
+  // Head and shoulders, square: the small portrait beside the name on phones
+  avatarPhoto: "/photo-avatar.jpg",
   resume: "/Resume_NithidGuntasin.pdf",
   github: "https://github.com/GeorgieSmile",
   linkedin: "https://www.linkedin.com/in/nithid-guntasin",
@@ -116,8 +125,10 @@ export const profile = {
 
 export const jobs: Job[] = [
   {
+    caseStudy: "/work/aiat",
     title: "AI Engineer (Contract)",
     company: "Artificial Intelligence Association of Thailand (AIAT)",
+    companyShort: "AIAT",
     date: "Aug 2026 – Present",
     summary:
       "Built the data pipeline behind a government agency's provincial dashboard: about 31,700 scraped records matched into 21,000 distinct entities across all 77 provinces.",
@@ -145,6 +156,7 @@ export const jobs: Job[] = [
   },
   {
     id: "jasmine",
+    caseStudy: "/work/thai-speech",
     title: "AI Engineer Intern",
     company: "Jasmine Technology Solution",
     date: "Jan 2026 – May 2026",
@@ -290,6 +302,7 @@ export const publication = {
 export const projects: Project[] = [
   {
     id: "tam-sang",
+    caseStudy: "/work/tam-sang",
     title: "Tam Sang: LLM Ordering Agent on LINE",
     role: "Personal project",
     date: "Nov 2026",
@@ -323,7 +336,7 @@ export const projects: Project[] = [
       // Taken on 2026-11-27 from the repo's demo app (stub LINE and SlipOK, the real LLM), started with no seeded
       // orders and the quota stub at 200 (no low-quota banner); order #1 repeats the LINE chat's order
       {
-        src: "/projects/tam-sang-kitchen.png",
+        src: "/projects/tam-sang-kitchen-order-1.png",
         alt: "The kitchen board with 3 queued orders: #1, the same 2 crispy-pork kaphrao as the chat, one regular and one mild with an extra-large portion, pickup, 130 baht, unpaid; #2, shrimp fried rice and pork pad see ew for delivery to a dorm, paid by a checked slip; #3, shrimp suki soup with the note no vegetables, soup on the side, pickup, unpaid",
         caption: "The kitchen board in the demo app: the same order as #1, plus 2 more, each with its payment status",
         width: 900,
@@ -343,6 +356,7 @@ export const projects: Project[] = [
   },
   {
     title: "Scrybe: RAG Academic Chatbot",
+    caseStudy: "/work/scrybe",
     role: "Senior Project · Data & AI Lead (team of 4)",
     linkNote: "The code is not public (university senior project).",
     date: "Aug – Dec 2025",
@@ -399,6 +413,65 @@ export const projects: Project[] = [
       "Converted the 4-class Wisesight dataset into a 3-class setup through preprocessing and label mapping",
     ],
     link: { label: "GitHub", href: "https://github.com/GeorgieSmile/Thai_Sentiment" },
+  },
+];
+
+// The overview's work cards: employment first, then projects, each newest first (it doubles as the CV
+// view); each opens its own page. The context line ends with the dates, which the card keeps on one line. `anchor` keeps old links
+// (#jasmine, #tam-sang) landing on the right card. Every figure is one already used on its page.
+export type WorkCard = {
+  href: string;
+  // Paid work at a company, or a personal or university project: the overview groups them
+  kind: "job" | "project";
+  // Name in the nav of the work pages
+  navLabel: string;
+  anchor?: string;
+  context: string;
+  title: string;
+  summary: string;
+  figure: Stat;
+};
+
+export const work: WorkCard[] = [
+  {
+    href: "/work/aiat",
+    kind: "job",
+    navLabel: "AIAT Data Pipeline",
+    context: "AI Engineer (Contract) · AIAT · Aug 2026 – Present",
+    title: "Provincial Data Pipeline",
+    summary:
+      "Scraped Thai public data for a government agency, matched duplicate records with rules, AI-assisted review and an LLM judge, and built the dashboard section.",
+    figure: { value: "About 31,700 → 21,000", label: "Scraped records matched into distinct entities, across all 77 provinces" },
+  },
+  {
+    href: "/work/thai-speech",
+    kind: "job",
+    navLabel: "Thai Speech",
+    anchor: "jasmine",
+    context: "AI Engineer Intern · Jasmine Technology Solution · Jan – May 2026",
+    title: "Thai Text-To-Speech",
+    summary:
+      "Built a 550-hour Thai training set from raw YouTube audio, fine-tuned MOSS-TTS on it, and co-authored the JaiTTS paper.",
+    figure: { value: "44.01% → 2.775%", label: "Character error rate against the pretrained model, on par with OmniVoice" },
+  },
+  {
+    href: "/work/tam-sang",
+    kind: "project",
+    navLabel: "Tam Sang",
+    anchor: "tam-sang",
+    context: "Personal project · Nov 2026",
+    title: "Tam Sang: LLM Ordering Agent on LINE",
+    summary: "A LINE chatbot that takes Thai food orders in everyday chat, sends the PromptPay QR and checks the payment slip.",
+    figure: { value: "98.3%", label: "Orders right in an offline test, 80 chats × 3 runs (there is no real shop)" },
+  },
+  {
+    href: "/work/scrybe",
+    kind: "project",
+    navLabel: "Scrybe",
+    context: "Senior project · Data & AI Lead, team of 4 · Aug – Dec 2025",
+    title: "Scrybe: RAG Academic Chatbot",
+    summary: "A chatbot that answers students' questions from SIIT web pages and staff FAQs across 7 support domains.",
+    figure: { value: "0.93", label: "Retrieval recall@3: how often the right passage is in the top 3" },
   },
 ];
 

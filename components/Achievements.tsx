@@ -35,14 +35,15 @@ export default function Achievements() {
       </div>
 
       <Split className="mt-16" side={<h3 className="text-lead">Other hackathons</h3>}>
-        <ul className="flex flex-col gap-8">
+        {/* Secondary to Super AI: one line each for the result, the prototype in small type under it */}
+        <ul className="flex flex-col gap-5">
           {achievements.map((a) => (
             <li key={a.title}>
-              <h4 className="text-body font-medium">{a.title}</h4>
               <p className="text-body">
-                {a.badge} <span className="text-small text-muted tabular">· {a.date}</span>
+                <span className="font-medium">{a.title}</span> · {a.badge}{" "}
+                <span className="text-small text-muted tabular whitespace-nowrap">· {a.date}</span>
               </p>
-              <p className="text-body mt-2 max-w-[62ch]">{a.description}</p>
+              <p className="text-small text-muted mt-1 max-w-[62ch]">{a.description}</p>
             </li>
           ))}
         </ul>

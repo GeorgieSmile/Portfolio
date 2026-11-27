@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
 
-// In page order, one link per section
-const links = [
-  { label: "Experience", href: "#experience" },
-  { label: "Demo", href: "#audio" },
+export type NavLink = { label: string; href: string; current?: boolean };
+
+// The overview's links, in page order, one per section. A case page passes its own list instead.
+const homeLinks: NavLink[] = [
+  { label: "Work", href: "#work" },
   { label: "Research", href: "#publication" },
-  { label: "Projects", href: "#projects" },
   { label: "Achievements", href: "#achievements" },
   { label: "Skills", href: "#skills" },
   { label: "Education", href: "#education" },
@@ -28,7 +28,8 @@ function currentSectionId(): string | null {
   return current;
 }
 
-export default function Nav() {
+// `homeHref`: where the name goes (the top of this page, or back to the overview from a case page)
+export default function Nav({ links = homeLinks, homeHref = "#top" }: { links?: NavLink[]; homeHref?: string }) {
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   // The phone menu is a native <details>, so it opens without JavaScript; the script only closes it
@@ -74,13 +75,16 @@ export default function Nav() {
     };
   }, [open]);
 
-  const linkClass = (href: string) =>
-    `press transition-colors ${active === href.slice(1) ? "text-ink" : "text-muted hover:text-ink"}`;
+  // A page link is current when it is this page; a section link when that section is on screen
+  const isActive = (link: NavLink) => link.current || (link.href.startsWith("#") && active === link.href.slice(1));
+  const ariaCurrent = (link: NavLink) => (link.current ? "page" : isActive(link) ? "location" : undefined);
+  const linkClass = (link: NavLink) =>
+    `press transition-colors ${isActive(link) ? "text-ink" : "text-muted hover:text-ink"}`;
 
   return (
     <header className="sticky top-0 z-40 bg-bg">
       <nav className="frame h-16 flex items-center gap-4 sm:gap-8 text-small">
-        <a href="#top" className="press font-medium whitespace-nowrap">
+        <a href={homeHref} className="press font-medium whitespace-nowrap">
           {profile.name}
         </a>
         <ul className="hidden lg:flex items-center gap-6">
@@ -88,8 +92,8 @@ export default function Nav() {
             <li key={link.href}>
               <a
                 href={link.href}
-                aria-current={active === link.href.slice(1) ? "location" : undefined}
-                className={linkClass(link.href)}
+                aria-current={ariaCurrent(link)}
+                className={linkClass(link)}
               >
                 {link.label}
               </a>
@@ -102,15 +106,15 @@ export default function Nav() {
               <span className="group-open:hidden">Menu</span>
               <span className="hidden group-open:inline">Close</span>
             </summary>
-            <div className="hidden group-open:block absolute inset-x-0 top-16 bg-surface frame py-4">
+            <div className="hidden group-open:block absolute inset-x-0 top-16 bg-surface frame py-4 border-b border-rule shadow-[0_12px_24px_rgb(0_0_0/0.4)]">
               <ul className="flex flex-col">
                 {links.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}
                       onClick={closeMenu}
-                      aria-current={active === link.href.slice(1) ? "location" : undefined}
-                      className={`${linkClass(link.href)} flex items-center h-12 text-lead`}
+                      aria-current={ariaCurrent(link)}
+                      className={`${linkClass(link)} flex items-center h-12 text-lead`}
                     >
                       {link.label}
                     </a>

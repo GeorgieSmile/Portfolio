@@ -11,10 +11,10 @@ Nithid Guntasin's portfolio, live at nithid-guntasin.vercel.app. It mirrors the 
 ## Content
 
 - **Facts:** every claim, number and date traces to the owner's shared fact file `../facts.md`, outside this repo (loaded through the git-ignored `CLAUDE.local.md`), or to the CV in `../LaTex Docs/`. A fact missing from both comes from the owner: ask, then add it to `../facts.md`.
-- **Where to edit:** almost everything is in `data/profile.ts`; the README's "Updating content" table maps each part of the page to its field.
+- **Where to edit:** almost everything is in `data/profile.ts`; the README's "Where things live" table maps each part of the site to its field. The overview (`app/page.tsx`) has one card per piece of work (`work`), and each card opens a work page in `app/work/<slug>/`.
 - **Room the PDFs lack:** the site keeps entries the resume and CV cut for space (the Thai sentiment app, all 4 hackathons). The site has no page limit, so cut only what the owner asks.
 - **Style:** bullets carry no trailing period. Comments in `data/profile.ts` record where a number came from; keep them with the number.
-- **Screenshots:** real screens from the owner's own apps, with personal data and payment QR codes blurred (see `public/projects/scrybe-answer-redacted.png`). Give each its true `width` and `height`, plus `displayWidth` for a phone screenshot so it isn't stretched.
+- **Screenshots:** real screens from the owner's own apps, with personal data and payment QR codes blurred (see `public/projects/scrybe-answer-redacted.png`). Give each its true `width` and `height`, plus `displayWidth` for a phone screenshot so it isn't stretched. To replace an image, save it under a new file name: browsers and the image optimizer cache by URL, so the same name keeps showing the old picture.
 
 ## Verify
 

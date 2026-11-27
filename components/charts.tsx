@@ -1,4 +1,5 @@
 import type { Benchmark, KeyResult, Stat } from "@/data/profile";
+import { MethodNote } from "@/components/MethodNote";
 
 // Bars are thin, square where they start and rounded (4px) where they end. Every value is also written
 // beside its bar, so the bars are for the eye and the numbers carry the meaning (and screen readers).
@@ -14,7 +15,7 @@ function Swatch({ className }: { className: string }) {
 export function ResultBars({ results, note }: { results: KeyResult[]; note?: string }) {
   return (
     <div data-reveal>
-      <h4 className="text-body font-medium">Key results against each baseline</h4>
+      <h3 className="text-body font-medium">Key results against each baseline</h3>
       <p className="text-small text-muted mt-6 flex flex-wrap gap-x-6 gap-y-1">
         <span>
           <Swatch className="bg-quiet" />
@@ -52,7 +53,7 @@ export function ResultBars({ results, note }: { results: KeyResult[]; note?: str
         })}
       </dl>
       {/* The method comes after the bars, so the result is seen first */}
-      {note && <p className="text-small text-muted mt-8 max-w-[62ch]">{note}</p>}
+      {note && <MethodNote text={note} />}
     </div>
   );
 }
@@ -63,7 +64,7 @@ export function BenchmarkBars({ title, note, systems, metrics }: Benchmark) {
   const fills = ["bg-accent", "bg-quiet", "bg-faint"];
   return (
     <div data-reveal>
-      <h4 className="text-body font-medium">{title}</h4>
+      <h3 className="text-body font-medium">{title}</h3>
       <div className="mt-6 grid lg:grid-cols-2 gap-x-[var(--gutter)] gap-y-10">
         {metrics.map((m) => {
           const max = Math.max(...m.values);
@@ -97,7 +98,7 @@ export function BenchmarkBars({ title, note, systems, metrics }: Benchmark) {
           );
         })}
       </div>
-      <p className="text-small text-muted mt-8 max-w-[62ch]">{note}</p>
+      <MethodNote text={note} />
     </div>
   );
 }
@@ -105,14 +106,15 @@ export function BenchmarkBars({ title, note, systems, metrics }: Benchmark) {
 // Scores on one 0–1 scale, one series: the grey track is the whole scale, the blue bar the score.
 // A score is written 0–1 ("0.93") or as a percentage ("98.3%"). Results that are neither (a time, a cost)
 // are listed underneath as plain figures.
-export function ScoreBars({ stats, note }: { stats: Stat[]; note?: string }) {
+// `title`: the heading over the bars; a case page passes none, since its section is already called Results
+export function ScoreBars({ stats, note, title = "Results" }: { stats: Stat[]; note?: string; title?: string }) {
   const share = (s: Stat) => (s.value.endsWith("%") ? parseFloat(s.value) / 100 : Number(s.value));
   const isScore = (s: Stat) => share(s) >= 0 && share(s) <= 1;
   const scores = stats.filter(isScore);
   const others = stats.filter((s) => !isScore(s));
   return (
     <div data-reveal className="max-w-[62ch]">
-      <h4 className="text-body font-medium mb-4">Results</h4>
+      {title && <h3 className="text-body font-medium mb-4">{title}</h3>}
       <dl className="flex flex-col gap-5">
         {scores.map((s) => (
           <div key={s.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2">
@@ -132,7 +134,7 @@ export function ScoreBars({ stats, note }: { stats: Stat[]; note?: string }) {
           </div>
         ))}
       </dl>
-      {note && <p className="text-small text-muted mt-4 max-w-[62ch]">{note}</p>}
+      {note && <MethodNote text={note} />}
     </div>
   );
 }

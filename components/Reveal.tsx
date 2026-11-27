@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 // Section entrances, once each. Anything already on screen is marked shown before hiding is
-// switched on, so nothing flashes and nothing stays hidden if this never runs.
+// switched on, so nothing flashes and nothing stays hidden if this never runs. It runs again on each
+// page change, because the root layout (and so this component) stays mounted between pages.
 export default function Reveal() {
+  const pathname = usePathname();
   useEffect(() => {
     const items = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
     const io = new IntersectionObserver(
@@ -24,7 +27,7 @@ export default function Reveal() {
     }
     document.documentElement.classList.add("reveal-on");
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
 
   return null;
 }

@@ -1,87 +1,67 @@
 # Nithid Guntasin — Portfolio
 
-Personal portfolio site for an AI Engineer working on Thai speech and text. Built with Next.js and Tailwind CSS.
+Portfolio of an AI engineer working on Thai speech models, LLM apps and data pipelines. Next.js and Tailwind CSS, fully static.
 
-**Live site:** [nithid-guntasin.vercel.app](https://nithid-guntasin.vercel.app/)
+**Live:** [nithid-guntasin.vercel.app](https://nithid-guntasin.vercel.app/)
 
-![Portfolio hero section](docs/screenshot.png)
+![The overview: name, proof points, the voice demo button and the portrait](docs/overview.png)
 
-## Highlights
+## What's on the site
 
-- **All content in one file.** Every role, project, metric, explanation and link lives in `data/profile.ts`, so a CV update is usually a one-file edit. Only short interface labels (section headings, "Now / Before / Degree", "Back to top") sit in the components.
-- **Playable Thai voice-cloning demo** with the reference voice and generated samples side by side, each drawn as a waveform read from its own WAV file at build time.
-- **Built for phones and keyboards:** a phone menu that works without JavaScript, current-section highlight, lightbox focus handling, `prefers-reduced-motion` support, content that stays visible if scripts fail, and Thai text marked with `lang="th"`.
-- **Static and fast:** the whole site is prerendered, with fonts self-hosted through `next/font`.
+A short overview with one card per piece of work, and a page for each with the evidence: results with how they were measured, a flow diagram of what was built, screenshots or audio, and the full list of what was done.
 
-## Tech stack
+| Page | What it shows |
+|---|---|
+| [Overview](https://nithid-guntasin.vercel.app/) | Proof points, a voice-cloning demo you can play, work cards (employment, then projects), research, achievements, skills, education |
+| [Provincial Data Pipeline](https://nithid-guntasin.vercel.app/work/aiat) | Public data matched into distinct entities for a government agency's provincial dashboard |
+| [Thai Text-To-Speech](https://nithid-guntasin.vercel.app/work/thai-speech) | A 550-hour Thai training set, a fine-tuned TTS model, the voice demo, and the JaiTTS paper |
+| [Tam Sang](https://nithid-guntasin.vercel.app/work/tam-sang) | An LLM ordering agent on LINE, measured with an offline test |
+| [Scrybe](https://nithid-guntasin.vercel.app/work/scrybe) | A RAG chatbot for university support questions |
 
-- [Next.js](https://nextjs.org/) 16 (App Router)
-- [React](https://react.dev/) 19
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/) 4
-- [IBM Plex](https://www.ibm.com/plex/) Sans and Sans Thai via `next/font`
+![A work page: what was done and its result at the top, an index of its sections on the left](docs/work-page.png)
 
-## Getting started
+## How it's built
 
-Requires Node.js 20.9 or later.
+- **Static:** every page, including each page's link-preview image, is prerendered at build time.
+- **One content file:** roles, projects, numbers and links live in `data/profile.ts`. The overview cards and the work pages read the same entries, so a number is stored once.
+- **Real audio:** the demo's waveforms are drawn at build time from the WAV files themselves (`lib/waveform.ts`, with tests).
+- **Works without JavaScript:** the phone menu and the "How it was measured" notes are native `<details>` elements, and content stays visible if scripts fail.
+- **Accessible:** keyboard focus styles, current-section highlighting, `prefers-reduced-motion` support, and Thai text marked with `lang="th"`.
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, IBM Plex Sans and Sans Thai through `next/font`.
+
+## Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000; needs Node.js 20.9+
+npm run build    # production build, then: npm start
+npm test         # waveform reader tests; needs Node.js 22.18+
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-## Build
-
-```bash
-npm run build
-npm start
-```
-
-## Test
-
-```bash
-npm test
-```
-
-Runs the checks for the WAV waveform reader in `lib/` with Node's built-in test runner. Needs Node.js 22.18 or later, which runs the TypeScript module it tests without a build step.
-
-## Project structure
+## Where things live
 
 ```
-app/              # Next.js app router: layout, page, favicon (icon.tsx), social preview image
-components/       # One component per page section (Hero, Experience, Projects, ...)
-  ui.tsx          # Shared building blocks: Section, Split, Pair, BulletList, ExpandableBullets, WaveformSvg, ...
-  charts.tsx      # Result bars, benchmark comparison, score bars and the human-judgment vote bars
-  Pipeline.tsx    # Flow diagrams, read top to bottom
-  Reveal.tsx      # Section entrances on scroll
-data/profile.ts   # All site content (text, links, metrics)
-lib/waveform.ts   # Reads the demo WAVs at build time for the waveform drawings (tested in waveform.test.mjs)
-docs/             # README screenshot
-public/           # Static assets
-  audio/          # Voice cloning demo samples
-  super-ai/       # Super AI Engineer winning-team photos
-  projects/       # Project screenshots
+app/
+  page.tsx               # the overview
+  work/<slug>/page.tsx   # one page per piece of work, plus its opengraph-image.tsx
+components/              # page sections (Hero, Work, Research, ...) and shared parts (CaseStudy, charts, Pipeline)
+data/profile.ts          # all content
+lib/                     # the work-page list, the preview-image template, the waveform reader
+public/                  # photos, audio, screenshots, the resume PDF
 ```
 
-## Updating content
-
-| What to change | Where |
+| To change | Edit |
 |---|---|
-| Name, title, tagline, contact links | `profile` in `data/profile.ts` |
-| Hero proof points | `profile.highlights` (the Now / Before / Degree facts are built from `jobs` and `education`) |
-| Work experience and key results | `jobs` (`summary`, `keyResults` + `keyResultsNote`, optional `benchmark` comparison and `pipeline` diagram, then `bullets` or labelled `bulletGroups`; `id` for links straight to a job) |
-| Voice demo samples | `voiceDemo` (incl. the listening `instruction`) + 16-bit PCM WAV files in `public/audio/` |
-| Projects, incl. how it works and results | `projects` (`summary`, `results` + `resultsNote`, `pipeline`, `screenshots` + files in `public/projects/`, `link` or `linkNote` when the code is private) |
-| Super AI highlights and photos | `superAI` (`highlights`, `photos`) + files in `public/super-ai/` |
-| Research (incl. the human-judgment chart, `publication.humanEval`), other hackathons, skills, education | matching export in `data/profile.ts` |
-| Colours and type sizes | `--color-*` and `--text-*` in `app/globals.css` (accent: `--color-accent`, `--color-accent-strong`); `app/icon.tsx` and `app/opengraph-image.tsx` repeat the hex values |
-| Fonts | `app/layout.tsx` |
-| Resume file | replace `public/Resume_NithidGuntasin.pdf` |
-| Profile photo | replace `public/photo.jpg` (also used in the social preview image) |
-| Page title / SEO description | built from `profile` in `app/layout.tsx` |
+| Name, tagline, contact links, hero proof points | `profile` in `data/profile.ts` |
+| A work card on the overview | `work` in `data/profile.ts` |
+| A work page's content | its entry in `jobs` or `projects` in `data/profile.ts`; its layout in `app/work/<slug>/page.tsx` |
+| Voice demo | `voiceDemo` in `data/profile.ts`, with 16-bit PCM WAV files in `public/audio/` |
+| Colours and type sizes | the tokens in `app/globals.css` |
+| Resume | replace `public/Resume_NithidGuntasin.pdf` |
+
+To replace an image, give the new file a new name: browsers and the image optimizer cache by URL.
 
 ## Deploy
 
-Hosted on [Vercel](https://vercel.com/). Every push to `main` deploys to the live site automatically.
+Hosted on [Vercel](https://vercel.com/). Every push to `main` deploys to the live site.

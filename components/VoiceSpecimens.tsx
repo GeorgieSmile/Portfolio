@@ -1,6 +1,6 @@
 import { voiceDemo, type VoiceSample } from "@/data/profile";
 import { readWaveform } from "@/lib/waveform";
-import { Section, WaveformSvg } from "@/components/ui";
+import { WaveformSvg } from "@/components/ui";
 import OneAudioAtATime from "@/components/OneAudioAtATime";
 
 // Input then output, at equal widths so the waveforms compare like for like, each drawn from its own audio.
@@ -30,24 +30,16 @@ function Specimen({ sample }: { sample: VoiceSample }) {
   );
 }
 
-export default function AudioSamples() {
+// The reference voice and the clips cloned from it, one playing at a time
+export function VoiceSpecimens() {
   return (
-    <Section
-      id="audio"
-      title="Voice Cloning Demo"
-      intro={
-        <>
-          <p>{voiceDemo.subtitle}</p>
-          <p className="text-body mt-4">{voiceDemo.instruction}</p>
-        </>
-      }
-    >
+    <>
       <div className="grid gap-y-12 xl:grid-cols-3 xl:gap-x-[var(--gutter)] xl:gap-y-4">
         {voiceDemo.samples.map((s) => (
           <Specimen key={s.src} sample={s} />
         ))}
       </div>
       <OneAudioAtATime />
-    </Section>
+    </>
   );
 }
