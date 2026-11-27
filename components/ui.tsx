@@ -48,11 +48,11 @@ export function Split({ side, children, className = "" }: { side: ReactNode; chi
   );
 }
 
-// Two related blocks side by side from 1440px, both starting at the same top edge; stacked below, in the
+// Two related blocks side by side from 1280px, both starting at the same top edge; stacked below, in the
 // same order. One rule for every entry, so nothing sits ragged left or right.
 export function Pair({ children }: { children: ReactNode }) {
   return (
-    <div className="grid gap-12 min-[1440px]:grid-cols-2 min-[1440px]:items-start min-[1440px]:gap-x-[var(--gutter)]">
+    <div className="grid gap-12 min-[1280px]:grid-cols-2 min-[1280px]:items-start min-[1280px]:gap-x-[var(--gutter)]">
       {children}
     </div>
   );
@@ -67,28 +67,6 @@ export function BulletList({ items, className = "" }: { items: string[]; classNa
         </li>
       ))}
     </ul>
-  );
-}
-
-// Shows the first `visible` bullets; the rest open with a native <details> toggle (no JS).
-// A single leftover bullet is shown too: a toggle for one line costs as much space as the line.
-export function ExpandableBullets({ items, visible }: { items: string[]; visible: number }) {
-  const cut = items.length - visible > 1 ? visible : items.length;
-  const shown = items.slice(0, cut);
-  const hidden = items.slice(cut);
-  return (
-    <>
-      <BulletList items={shown} />
-      {hidden.length > 0 && (
-        <details className="group mt-3">
-          <summary className="press link inline-block text-body cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">Show {hidden.length} more details</span>
-            <span className="hidden group-open:inline">Show less</span>
-          </summary>
-          <BulletList items={hidden} className="mt-3" />
-        </details>
-      )}
-    </>
   );
 }
 

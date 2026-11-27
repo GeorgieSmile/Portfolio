@@ -15,7 +15,6 @@ export function ResultBars({ results, note }: { results: KeyResult[]; note?: str
   return (
     <div data-reveal>
       <h4 className="text-body font-medium">Key results against each baseline</h4>
-      {note && <p className="text-body text-muted mt-2 max-w-[62ch]">{note}</p>}
       <p className="text-small text-muted mt-6 flex flex-wrap gap-x-6 gap-y-1">
         <span>
           <Swatch className="bg-quiet" />
@@ -52,6 +51,8 @@ export function ResultBars({ results, note }: { results: KeyResult[]; note?: str
           );
         })}
       </dl>
+      {/* The method comes after the bars, so the result is seen first */}
+      {note && <p className="text-small text-muted mt-8 max-w-[62ch]">{note}</p>}
     </div>
   );
 }
@@ -63,7 +64,6 @@ export function BenchmarkBars({ title, note, systems, metrics }: Benchmark) {
   return (
     <div data-reveal>
       <h4 className="text-body font-medium">{title}</h4>
-      <p className="text-body text-muted mt-2 max-w-[62ch]">{note}</p>
       <div className="mt-6 grid lg:grid-cols-2 gap-x-[var(--gutter)] gap-y-10">
         {metrics.map((m) => {
           const max = Math.max(...m.values);
@@ -97,14 +97,17 @@ export function BenchmarkBars({ title, note, systems, metrics }: Benchmark) {
           );
         })}
       </div>
+      <p className="text-small text-muted mt-8 max-w-[62ch]">{note}</p>
     </div>
   );
 }
 
 // Scores on one 0–1 scale, one series: the grey track is the whole scale, the blue bar the score.
-// Results that are not a 0–1 score (a cost) are listed underneath as plain figures.
+// A score is written 0–1 ("0.93") or as a percentage ("98.3%"). Results that are neither (a time, a cost)
+// are listed underneath as plain figures.
 export function ScoreBars({ stats, note }: { stats: Stat[]; note?: string }) {
-  const isScore = (s: Stat) => Number(s.value) >= 0 && Number(s.value) <= 1;
+  const share = (s: Stat) => (s.value.endsWith("%") ? parseFloat(s.value) / 100 : Number(s.value));
+  const isScore = (s: Stat) => share(s) >= 0 && share(s) <= 1;
   const scores = stats.filter(isScore);
   const others = stats.filter((s) => !isScore(s));
   return (
@@ -117,7 +120,7 @@ export function ScoreBars({ stats, note }: { stats: Stat[]; note?: string }) {
             <dd className="contents">
               <span className="text-body tabular">{s.value}</span>
               <span className="col-span-2 block bg-rule rounded-r-[4px]" title={`${s.label}: ${s.value}`}>
-                <span className={`${bar} bg-accent`} style={{ width: `${Number(s.value) * 100}%` }} />
+                <span className={`${bar} bg-accent`} style={{ width: `${share(s) * 100}%` }} />
               </span>
             </dd>
           </div>

@@ -8,9 +8,8 @@ const facts = [
   { label: "Degree", value: `${education.degree}, ${education.schoolShort} · ${education.badges.join(", ")}` },
 ];
 
-// Read top to bottom on the left: who, what, where they work now, then the proof. The portrait on the right;
-// on phones it comes first, small and on the text edge, so the face leads there too, and the proof comes
-// before the work facts so it is on the first screen.
+// Read top to bottom on the left: who, what, the proof, then where they work now. The portrait on the right;
+// on phones it comes first, small and on the text edge, so the face leads there too.
 export default function Hero() {
   return (
     <section
@@ -36,7 +35,7 @@ export default function Hero() {
       <ul
         data-enter
         style={{ "--i": 3 } as React.CSSProperties}
-        className="grid sm:grid-cols-3 gap-x-[var(--gutter)] gap-y-4 md:col-span-12 md:row-[5] lg:col-[1/span_7] lg:row-[4] md:mt-10"
+        className="grid sm:grid-cols-2 gap-x-[var(--gutter)] gap-y-4 md:col-span-12 md:row-[4] lg:col-[1/span_7] lg:row-[3] md:mt-10"
       >
         {profile.highlights.map((h) => (
           <li key={h.href}>
@@ -48,12 +47,10 @@ export default function Hero() {
         ))}
       </ul>
 
-      {/* After the proof in the source, so phones (one column, source order) show it on the first screen;
-          from md the grid rows put the facts back above the proof */}
       <dl
         data-enter
         style={{ "--i": 2 } as React.CSSProperties}
-        className="grid sm:grid-cols-3 gap-x-[var(--gutter)] gap-y-5 md:col-span-12 md:row-[4] lg:col-[1/span_7] lg:row-[3] md:mt-10"
+        className="grid sm:grid-cols-3 gap-x-[var(--gutter)] gap-y-5 md:col-span-12 md:row-[5] lg:col-[1/span_7] lg:row-[4] md:mt-10"
       >
         {facts.map((f) => (
           <div key={f.label}>

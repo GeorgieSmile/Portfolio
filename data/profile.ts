@@ -47,6 +47,8 @@ export type Job = {
 export type Link = { label: string; href: string };
 
 export type Project = {
+  // Anchor for links straight to this project
+  id?: string;
   title: string;
   role?: string;
   date: string;
@@ -60,12 +62,15 @@ export type Project = {
   linkNote?: string;
   // Optional flow diagram: each step's tool and what it does
   pipeline?: PipelineStep[];
-  // Values between 0 and 1 are drawn as bars on a 0–1 scale; anything else (a cost) is shown as text
+  // Shares (0–1, or a percentage like "98.3%") are drawn as bars; anything else (a time, a cost) is shown as text
   results?: Stat[];
   // Plain-language meaning of the result labels
   resultsNote?: string;
   // A sequence (e.g. a question, then its answer), shown in order
-  screenshots?: (Image & { caption: string; width: number; height: number })[];
+  // `displayWidth` caps how wide a narrow image (a phone screenshot) is drawn, so it is not stretched
+  screenshots?: (Image & { caption: string; width: number; height: number; displayWidth?: number })[];
+  // Show the screenshots in one row from sm (stacked on phones) instead of one under another
+  screenshotsSideBySide?: boolean;
 };
 
 export type Image = { src: string; alt: string };
@@ -92,10 +97,11 @@ export const profile = {
   name: "Nithid Guntasin",
   title: "AI Engineer",
   tagline:
-    "I build Thai text-to-speech models and chatbots that answer from documents, from collecting the training data to measuring the results.",
+    "I build Thai speech models and LLM apps, from collecting the data to measuring the results.",
   // Proof points under the hero tagline; each links to the section with the details
   highlights: [
     { value: "44% → 2.8%", label: "Thai text-to-speech error rate (CER), lower is better", href: "#jasmine" },
+    { value: "98.3%", label: "LLM ordering agent accuracy on 80 test chats × 3 runs", href: "#tam-sang" },
     { value: "JaiTTS", label: "Co-author · arXiv 2026", href: "#publication" },
     { value: "▶ Listen", label: "Thai voice cloning demo", href: "#audio" },
   ],
@@ -113,13 +119,28 @@ export const jobs: Job[] = [
     title: "AI Engineer (Contract)",
     company: "Artificial Intelligence Association of Thailand (AIAT)",
     date: "Aug 2026 – Present",
-    summary: "Collecting and cleaning Thai public data for a government agency's provincial development dashboard.",
-    tags: ["Web scraping", "Data cleaning", "Record deduplication", "KPI design", "Dashboard"],
+    summary:
+      "Built the data pipeline behind a government agency's provincial dashboard: about 31,700 scraped records matched into 21,000 distinct entities across all 77 provinces.",
+    tags: ["Web scraping", "Record matching", "LLM judge", "DuckDB", "KPI design", "FastAPI", "Dashboard"],
+    pipeline: {
+      label: "From public websites to the dashboard",
+      steps: [
+        { tool: "10 scrapers feeding 8 sources, about 31,700 records", step: "Public data" },
+        { tool: "One cleaner per source", step: "Clean & standardize" },
+        { tool: "Rules, AI-assisted review, LLM judge", step: "Match duplicate records" },
+        { tool: "SQL on DuckDB", step: "Compute the KPIs" },
+        { tool: "About 21,000 distinct entities, all 77 provinces", step: "Dashboard" },
+      ],
+    },
     bullets: [
+      // The first 2 are shown; the merge and the LLM judge lead, so the job does not read as scraping only
+      "Cleaned and standardized about 31,700 records from 8 sources (fed by 10 scrapers) and merged them into 21,000 distinct people, businesses, products, and innovations, for example 15,019 person records into 5,515 people",
+      // Hand-checked sample: confirmed by Nithid 2026-11-27; its size was not recorded, so no number
+      "Combined matching rules, AI-assisted review, and an LLM judge to decide 27,927 candidate pairs; the judge saw 805 unclear pairs with names masked, a hand-checked sample of its answers guided its prompt, and only its high-confidence “different” answers were applied automatically",
       "Built 10 web scrapers to collect Thai public data on community innovation, local businesses, and cultural sites for a government agency's provincial development dashboard",
-      "Cleaned and standardized records from 10 sources, merging records that described the same person, business, or product across websites so each was counted once",
       "Designed the KPI definitions and calculations, reporting only the KPIs the collected data could reliably support",
-      "Built and tested the dashboard section showing the KPIs by province, with drill-down to the underlying records",
+      "Developed and tested the dashboard section with KPIs for all 77 provinces, drill-down to the underlying records, and the source and fetch date on every number",
+      "Wrote the developer guide for the dashboard section in English and Thai, with diagrams of the data pipeline, matching decisions, data model, and dashboard flow",
     ],
   },
   {
@@ -268,6 +289,59 @@ export const publication = {
 
 export const projects: Project[] = [
   {
+    id: "tam-sang",
+    title: "Tam Sang: LLM Ordering Agent on LINE",
+    role: "Personal project",
+    date: "Nov 2026",
+    summary: "A LINE chatbot that takes Thai food orders in everyday chat, sends the PromptPay QR and checks the payment slip.",
+    tags: ["LLM tool calling", "Claude Haiku 5.5", "FastAPI", "SQLite", "LINE Messaging API", "Google Cloud", "GitHub Actions"],
+    pipeline: [
+      { tool: "Customer's LINE message", step: "Thai chat in" },
+      { tool: "Claude Haiku 5.5", step: "Read the order, call tools" },
+      { tool: "Python + menu.yaml", step: "Check dishes and prices" },
+      { tool: "LINE Flex message", step: "Order card" },
+      { tool: "PromptPay QR, SlipOK", step: "Payment and slip check" },
+      { tool: "Queue and payment status", step: "Kitchen board" },
+    ],
+    results: [
+      { value: "98.3%", label: "Orders right · offline test, 80 chats × 3 runs" },
+      { value: "95%", label: "Simulated customers right in all 3 tries" },
+      { value: "2.95 s", label: "Median reply time" },
+      { value: "฿0.02", label: "LLM cost per order (about $0.00058)" },
+    ],
+    screenshotsSideBySide: true,
+    screenshots: [
+      // Taken by the owner in LINE on 2026-11-27, ordering from the bot's demo LINE account; the PromptPay QR is blurred
+      {
+        src: "/projects/tam-sang-line-chat.jpg",
+        alt: "A LINE chat with the bot: the customer types one Thai message ordering two crispy-pork kaphrao, one regular and one mild with an extra-large portion, for pickup. The bot replies with an order card listing both dishes, 60 and 70 baht, total 130 baht, with Confirm and Cancel buttons, then a receipt with queue number 1, a 10 to 15 minute wait, and a blurred PromptPay QR",
+        caption: "In LINE: one Thai message orders 2 crispy-pork kaphrao for pickup; the bot sends an order card (130 baht), then the receipt with queue number 1 and the PromptPay QR (blurred here)",
+        width: 645,
+        height: 2000,
+        displayWidth: 360,
+      },
+      // Taken on 2026-11-27 from the repo's demo app (stub LINE and SlipOK, the real LLM), started with no seeded
+      // orders and the quota stub at 200 (no low-quota banner); order #1 repeats the LINE chat's order
+      {
+        src: "/projects/tam-sang-kitchen.png",
+        alt: "The kitchen board with 3 queued orders: #1, the same 2 crispy-pork kaphrao as the chat, one regular and one mild with an extra-large portion, pickup, 130 baht, unpaid; #2, shrimp fried rice and pork pad see ew for delivery to a dorm, paid by a checked slip; #3, shrimp suki soup with the note no vegetables, soup on the side, pickup, unpaid",
+        caption: "The kitchen board in the demo app: the same order as #1, plus 2 more, each with its payment status",
+        width: 900,
+        height: 1305,
+      },
+    ],
+    resultsNote:
+      "There is no real shop, so all four come from an offline test, not real customers. GPT and Gemini wrote the 80 test chats, so the tested model (Claude) never wrote its own test; the Gemini half stayed hidden until the final run. Code, not an LLM, checks each saved order: dishes, options, quantities, and pickup or delivery. Simulated customers: Gemini played 20 customers with hidden orders, 3 times each. The cost is an upper bound.",
+    bullets: [
+      "Created a LINE chatbot in Python and FastAPI that takes Thai food orders through LLM tool calls: it builds an order summary, sends a PromptPay QR, checks payment slips automatically, and hands hard cases to the owner",
+      "Designed an offline evaluation of 80 test cases written by GPT-6.2 and Gemini 4, so the tested model never wrote its own tests; half stayed hidden until the final run, and code graded each saved order instead of an LLM judge",
+      "Measured Claude Haiku 5.5 at 98.3% over 3 runs (236 of 240; 97.5% on the hidden half), with a 2.95s median reply and $0.00058 (about 0.02 THB) per test order; Claude Sonnet 5.5 scored 98.75% at about 13 times the cost",
+      "Tested full conversations with Gemini role-playing 20 customers, 3 times each: 98.3% of chats ended with the right order and 95% of customers succeeded in all 3 tries; the only failure came from the simulated customer",
+      "Deployed on a Google Cloud VM with HTTPS, nightly backups to Cloud Storage, and CI on GitHub Actions; new versions deploy automatically after the configured closing time and roll back if the health check fails",
+    ],
+    link: { label: "GitHub", href: "https://github.com/GeorgieSmile/tam-sang-bot" },
+  },
+  {
     title: "Scrybe: RAG Academic Chatbot",
     role: "Senior Project · Data & AI Lead (team of 4)",
     linkNote: "The code is not public (university senior project).",
@@ -394,7 +468,7 @@ export const skillGroups = [
   },
   {
     label: "LLM & RAG",
-    items: ["vLLM", "Pinecone", "Cohere Rerank", "n8n", "Gemini & Claude APIs", "LLM-as-judge evaluation"],
+    items: ["vLLM", "Pinecone", "Cohere Rerank", "n8n", "Gemini & Claude APIs", "tool calling", "LLM-as-judge evaluation"],
   },
   {
     label: "Speech",
@@ -402,18 +476,19 @@ export const skillGroups = [
   },
   {
     label: "Backend & Tools",
-    items: ["FastAPI", "Streamlit", "Nginx", "MySQL", "SQLite", "Git", "Docker", "Linux", "Weights & Biases", "uv", "yt-dlp"],
+    items: ["FastAPI", "Streamlit", "Nginx", "MySQL", "SQLite", "Git", "GitHub Actions", "Docker", "Linux", "Google Cloud", "Weights & Biases", "uv", "yt-dlp"],
   },
   { label: "Languages", items: ["Thai (Native)", "English (CEFR C1; B.Eng. taught in English)"] },
 ];
 
 export const education = {
-  school: "Sirindhorn International Institute of Technology",
+  school: "Sirindhorn International Institute of Technology (SIIT), Thammasat University",
   // Used where space is short (the hero)
   schoolShort: "SIIT",
   degree: "B.Eng. Computer Engineering",
   date: "Aug 2022 – May 2026",
-  badges: ["GPA 3.65 / 4.00", "First Class Honors"],
+  // Non-breaking spaces keep the GPA on one line
+  badges: ["GPA\u00a03.65\u00a0/\u00a04.00", "First Class Honors"],
   scholarship:
     "SIIT Scholarship for Good Academic Performance and Good Conduct (GAC) — 25% of tuition, renewed for 3 consecutive semesters (1/2024, 2/2024, 1/2025)",
   coursework: [

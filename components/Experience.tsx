@@ -1,5 +1,6 @@
 import { jobs } from "@/data/profile";
-import { ExpandableBullets, Pair, Section } from "@/components/ui";
+import { Pair, Section } from "@/components/ui";
+import { ExpandableBullets } from "@/components/ExpandableBullets";
 import { BenchmarkBars, ResultBars } from "@/components/charts";
 import { Pipeline } from "@/components/Pipeline";
 

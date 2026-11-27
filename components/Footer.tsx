@@ -33,7 +33,7 @@ export default function Footer() {
             <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="link press">
               LinkedIn
             </a>
-            <a href={profile.resume} download className="link press">
+            <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="link press">
               Resume (PDF)
             </a>
           </div>

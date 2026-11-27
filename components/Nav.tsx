@@ -119,7 +119,7 @@ export default function Nav() {
               </ul>
             </div>
           </details>
-          <a href={profile.resume} download className="button h-10 px-3 sm:px-4 whitespace-nowrap">
+          <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="button h-10 px-3 sm:px-4 whitespace-nowrap">
             Resume PDF
           </a>
         </div>

@@ -20,8 +20,8 @@ export function Pipeline({ steps, label }: { steps: PipelineStep[]; label: strin
               {i > 0 && <Arrow accent={last} />}
               <span className="text-small text-muted">{i === 0 ? "Input" : last ? "Output" : `Step ${i}`}</span>
               <span>
-                <span className="font-medium text-ink">{s.step}</span>
-                {s.tool && <span className="text-small text-muted"> · {s.tool}</span>}
+                <span className="block font-medium text-ink">{s.step}</span>
+                {s.tool && <span className="block text-small text-muted mt-0.5">{s.tool}</span>}
               </span>
             </li>
           );
